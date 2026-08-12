@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ app_name }}</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="/static/js/script.js" defer></script>
+</head>
+<body>
+
+  <!-- ============ CHAT TERMINAL ============ -->
+  <section class="chat-terminal bezel">
+    <span class="screw tl"></span>
+    <span class="screw tr"></span>
+    <span class="screw bl"></span>
+    <span class="screw br"></span>
+
+    <div class="terminal-topbar">
+      <div class="left-group">
+        <span class="bezel-label">// {{ app_name|upper }} //</span>
+      </div>
+      <div class="status-group">
+        <button class="topbar-btn" id="newChatButton" aria-label="Start new conversation">NEW</button>
+        <span class="led green" aria-hidden="true"></span>
+        ONLINE
+      </div>
+    </div>
+
+    <div class="chat-screen">
+      <div class="messages" id="messages" role="log" aria-live="polite">
+        <div class="empty-state">
+          <h2>CHAT.EXE READY</h2>
+          <p>Ask a question and I'll search the knowledge base to help answer it.</p>
+        </div>
+        <!-- appendUserMessage() / appendBotMessage() inject messages here — Phase 4 -->
+      </div>
+
+      <div class="typing-indicator" id="typingIndicator">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+
+      <div class="chat-input-area">
+        <div class="input-wrapper">
+          <span class="prompt-symbol" aria-hidden="true">&gt;</span>
+          <textarea
+            id="messageInput"
+            rows="1"
+            placeholder="type a message..."
+            aria-label="Type your message"
+          ></textarea>
+          <button class="send-button" id="sendButton" aria-label="Send message">SEND</button>
+        </div>
+        <p class="input-hint">Enter to send &middot; Shift+Enter for a new line</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SOURCES PAD (small gadget) ============ -->
+  <aside class="sources-pad bezel">
+    <span class="screw tl"></span>
+    <span class="screw tr"></span>
+    <span class="screw bl"></span>
+    <span class="screw br"></span>
+
+    <div class="pad-topbar">
+      <span class="led green" aria-hidden="true"></span>
+      <span class="bezel-label">SOURCES.DAT</span>
+    </div>
+
+    <div class="sources-screen" id="sourcesContainer">
+      <p class="sources-empty">No sources available.</p>
+      <!--
+        Phase 4 will inject cards shaped like:
+        <div class="source-card">
+          <div class="source-card-header">
+            <span class="source-doc-name">...</span>
+            <span class="source-doc-type">PDF</span>
+          </div>
+          <div class="source-meta">page 4</div>
+          <div class="signal-meter">
+            <span class="segment lit"></span> ... (lit count = score)
+          </div>
+          <p class="source-preview">...</p>
+        </div>
+      -->
+    </div>
+  </aside>
+
+  <script src="/static/js/main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,472 @@
+/* =========================================
+   DESIGN TOKENS — Retro Terminal Console
+   ========================================= */
+:root {
+  --chassis: #ddd3ba;
+  --chassis-shadow: #8f8468;
+  --chassis-light: #f0e9d8;
+  --text-chassis: #4a4234;
+
+  --screen-bg: #0c0a08;
+  --screen-inset: #050403;
+
+  --amber: #ffb000;
+  --amber-dim: rgba(255, 176, 0, 0.14);
+  --amber-glow: rgba(255, 176, 0, 0.35);
+
+  --cyan: #62e8ff;
+  --cyan-dim: rgba(98, 232, 255, 0.14);
+
+  --led-green: #5eff8f;
+  --led-red: #ff5555;
+  --text-muted: #7a8a86;
+
+  --font-pixel: 'Press Start 2P', monospace;
+  --font-terminal: 'VT323', monospace;
+
+  --radius-chassis: 22px;
+  --radius-screen: 10px;
+
+  --transition-fast: 120ms ease;
+  --transition-base: 220ms ease;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: var(--font-terminal);
+  background:
+    repeating-linear-gradient(135deg, rgba(0,0,0,0.03) 0px, rgba(0,0,0,0.03) 2px, transparent 2px, transparent 8px),
+    var(--chassis);
+  color: var(--text-chassis);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding: 36px 24px;
+  min-height: 100vh;
+}
+
+button, textarea { font-family: inherit; color: inherit; font-size: inherit; }
+
+button:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--chassis-shadow); border-radius: 4px; }
+
+/* =========================================
+   SHARED: BEZEL / SCREW DECORATIONS
+   ========================================= */
+.bezel {
+  background: var(--chassis);
+  border-radius: var(--radius-chassis);
+  padding: 16px;
+  position: relative;
+  box-shadow:
+    inset 0 2px 0 var(--chassis-light),
+    inset 0 -3px 0 var(--chassis-shadow),
+    0 12px 28px rgba(0,0,0,0.28);
+}
+
+.screw {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f3ecdd, var(--chassis-shadow) 75%);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.15);
+}
+.screw.tl { top: 10px; left: 10px; }
+.screw.tr { top: 10px; right: 10px; }
+.screw.bl { bottom: 10px; left: 10px; }
+.screw.br { bottom: 10px; right: 10px; }
+
+.bezel-label {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  color: var(--text-chassis);
+}
+
+.led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.led.green {
+  background: var(--led-green);
+  box-shadow: 0 0 6px var(--led-green);
+  animation: blink 2.4s infinite ease-in-out;
+}
+
+/* =========================================
+   CHAT TERMINAL (big console)
+   ========================================= */
+.chat-terminal {
+  width: min(720px, 100%);
+}
+
+.terminal-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px 12px;
+}
+
+.terminal-topbar .left-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.terminal-topbar .status-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: var(--text-chassis);
+}
+
+.chat-screen {
+  background: var(--screen-bg);
+  border-radius: var(--radius-screen);
+  box-shadow: inset 0 0 0 2px var(--screen-inset), inset 0 0 24px rgba(0,0,0,0.6);
+  display: flex;
+  flex-direction: column;
+  height: 420px;
+  overflow: hidden;
+  position: relative;
+}
+.topbar-btn {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  background: transparent;
+  border: 1px solid var(--text-chassis);
+  color: var(--text-chassis);
+  border-radius: 5px;
+  padding: 5px 8px;
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.topbar-btn:hover {
+  background: var(--text-chassis);
+  color: var(--chassis);
+}
+/* CRT scanline overlay — purely decorative */
+.chat-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255,255,255,0.025) 0px,
+    rgba(255,255,255,0.025) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  mix-blend-mode: overlay;
+}
+
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.empty-state {
+  margin: auto;
+  text-align: center;
+  color: var(--text-muted);
+  max-width: 340px;
+}
+
+.empty-state h2 {
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  color: var(--amber);
+  margin-bottom: 12px;
+  line-height: 1.6;
+}
+
+.empty-state p {
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+/* Message bubbles */
+.message {
+  display: flex;
+  gap: 10px;
+  max-width: 88%;
+  font-size: 19px;
+  line-height: 1.45;
+  animation: fadeInUp var(--transition-base);
+}
+
+.message.user {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.message-avatar {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.message.assistant .message-avatar {
+  background: var(--amber-dim);
+  color: var(--amber);
+  border: 1px solid var(--amber);
+}
+
+.message.user .message-avatar {
+  background: var(--cyan-dim);
+  color: var(--cyan);
+  border: 1px solid var(--cyan);
+}
+
+.message-bubble {
+  padding: 10px 14px;
+  border-radius: 10px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.message.assistant .message-bubble {
+  border: 1px solid var(--amber);
+  background: var(--amber-dim);
+  color: var(--amber);
+  text-shadow: 0 0 8px var(--amber-glow);
+}
+
+.message.user .message-bubble {
+  border: 1px solid var(--cyan);
+  background: var(--cyan-dim);
+  color: var(--cyan);
+}
+
+/* Typing indicator */
+.typing-indicator {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 0 22px 10px;
+}
+.typing-indicator.visible { display: flex; }
+
+.typing-indicator .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 6px var(--amber-glow);
+  animation: pulse 1.2s infinite ease-in-out;
+}
+.typing-indicator .dot:nth-child(2) { animation-delay: 0.15s; }
+.typing-indicator .dot:nth-child(3) { animation-delay: 0.3s; }
+
+/* Input area, styled like a command prompt line */
+.chat-input-area {
+  border-top: 1px solid rgba(255,176,0,0.2);
+  padding: 12px 16px 14px;
+  flex-shrink: 0;
+}
+
+.input-wrapper {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.input-wrapper .prompt-symbol {
+  color: var(--amber);
+  font-size: 20px;
+  padding-bottom: 8px;
+  flex-shrink: 0;
+}
+
+#messageInput {
+  flex: 1;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(255,176,0,0.35);
+  resize: none;
+  max-height: 140px;
+  font-size: 19px;
+  color: var(--amber);
+  padding: 6px 2px;
+}
+#messageInput:focus { outline: none; border-bottom-color: var(--amber); }
+#messageInput::placeholder { color: rgba(255,176,0,0.4); }
+
+.send-button {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  background: var(--amber-dim);
+  border: 1px solid var(--amber);
+  color: var(--amber);
+  border-radius: 6px;
+  padding: 10px 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+.send-button:hover { background: var(--amber); color: #1a1400; }
+.send-button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.input-hint {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 6px;
+  padding-left: 2px;
+}
+
+/* =========================================
+   SOURCES PAD (small gadget)
+   ========================================= */
+.sources-pad {
+  width: 300px;
+  flex-shrink: 0;
+}
+
+.pad-topbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px 10px;
+}
+
+.sources-screen {
+  background: var(--screen-bg);
+  border-radius: var(--radius-screen);
+  box-shadow: inset 0 0 0 2px var(--screen-inset), inset 0 0 18px rgba(0,0,0,0.6);
+  height: 420px;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sources-empty {
+  margin: auto;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 16px;
+  padding: 10px;
+}
+
+.source-card {
+  border: 1px solid rgba(98,232,255,0.4);
+  background: var(--cyan-dim);
+  border-radius: 8px;
+  padding: 10px 12px;
+  animation: fadeInUp var(--transition-base);
+}
+
+.source-card-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.source-doc-name {
+  font-size: 16px;
+  color: var(--cyan);
+}
+
+.source-doc-type {
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  color: var(--screen-bg);
+  background: var(--cyan);
+  padding: 3px 6px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+
+.source-meta {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+/* Signature element: segmented signal meter instead of a smooth bar */
+.signal-meter {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 8px;
+}
+.signal-meter .segment {
+  flex: 1;
+  height: 6px;
+  border-radius: 1px;
+  background: rgba(98,232,255,0.15);
+}
+.signal-meter .segment.lit {
+  background: var(--cyan);
+  box-shadow: 0 0 5px var(--cyan);
+}
+
+.source-preview {
+  font-size: 14px;
+  color: rgba(98,232,255,0.75);
+  line-height: 1.4;
+}
+
+/* =========================================
+   ANIMATIONS
+   ========================================= */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse {
+  0%, 60%, 100% { opacity: 0.3; transform: scale(0.85); }
+  30% { opacity: 1; transform: scale(1); }
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+@media (max-width: 900px) {
+  body { align-items: stretch; padding: 16px; }
+  .chat-terminal { width: 100%; }
+  .sources-pad { width: 100%; }
+  .chat-screen { height: 480px; }
+  .sources-screen { height: 260px; }
+}
